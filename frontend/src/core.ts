@@ -38,9 +38,12 @@ for (const [legacy, current] of [['nearRxTravelPreferences', PREFERENCES_KEY], [
 }
 
 export async function api<T = any>(path: string): Promise<T> {
-  const response = await fetch(path, { headers: { Accept: 'application/json' } });
-  const body = await response.json();
-  if (!response.ok) throw new Error(body.error || 'Could not load pharmacy data.');
+  let response: Response;
+  try { response = await fetch(path, { headers: { Accept: 'application/json' } }); }
+  catch { throw new Error('Couldn’t reach PharmReach. Check your connection.'); }
+  // A proxy error page is HTML, so don't let the JSON parse error reach the visitor.
+  const body = await response.json().catch(() => null);
+  if (!response.ok || !body) throw new Error(body?.error || (response.status >= 500 ? 'PharmReach is temporarily unavailable. Please try again in a minute.' : 'Could not load pharmacy data.'));
   return body as T;
 }
 export const escapeHtml = (value: unknown) => String(value ?? '').replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]!);

@@ -25,17 +25,25 @@ const examples = ['Headache', 'Allergies', 'Heartburn', "Can't sleep"];
 async function askHelper(message: string, signal: AbortSignal): Promise<ChatReply> {
   const response = await fetch('/api/chat', {
     method: 'POST',
-    signal,
+    signal: AbortSignal.any([signal, AbortSignal.timeout(45_000)]),
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify({ message }),
   });
   let body: Partial<ChatReply> & { error?: string };
   try { body = await response.json(); }
-  catch { throw new Error('The helper sent an unexpected response. Please try again.'); }
+  catch { throw new Error(response.status >= 500 ? 'The helper is temporarily down. You can still search by product name.' : 'The helper sent an unexpected response.'); }
   if (typeof body.message === 'string') {
     return { status: (body.status || 'error') as ChatStatus, message: body.message, suggestions: Array.isArray(body.suggestions) ? body.suggestions : [] };
   }
-  throw new Error(body.error || 'The helper could not answer that. Please try again.');
+  throw new Error(body.error || 'The helper could not answer that.');
+}
+
+function failureMessage(error: unknown) {
+  if (!navigator.onLine) return 'You’re offline. Reconnect to ask the helper.';
+  if (error instanceof TypeError) return 'Couldn’t reach PharmReach. Check your connection.';
+  if (error instanceof DOMException && error.name === 'TimeoutError') return 'The helper took too long to answer.';
+  if (error instanceof Error && error.message) return error.message;
+  return 'The helper couldn’t answer. You can also search by product name.';
 }
 
 function safeResultsUrl(suggestion: ChatSuggestion) {
@@ -155,14 +163,14 @@ export function MedicationHelper() {
     inputRef.current?.focus({ preventScroll: true });
   }
 
-  async function send(text: string) {
+  async function send(text: string, retryId?: number) {
     const message = text.trim().slice(0, MAX_CHARS);
     if (!message || pending) return;
     const id = nextId.current++;
     const version = ++requestVersion.current;
     const controller = new AbortController();
     requestAbort.current = controller;
-    setTurns((current) => [...current.slice(-4), { id, question: message }]);
+    setTurns((current) => [...current.filter((turn) => turn.id !== retryId).slice(-4), { id, question: message }]);
     setDraft('');
     setPending(true);
     try {
@@ -172,7 +180,7 @@ export function MedicationHelper() {
       setTurns((current) => current.map((turn) => turn.id === id ? { ...turn, reply } : turn));
     } catch (error) {
       if (version !== requestVersion.current) return;
-      const failed = error instanceof TypeError ? 'Couldn’t reach PharmReach. Check your connection and try again.' : error instanceof Error ? error.message : 'Something went wrong. Please try again.';
+      const failed = failureMessage(error);
       setTurns((current) => current.map((turn) => turn.id === id ? { ...turn, failed } : turn));
     } finally {
       if (version === requestVersion.current) {
@@ -212,7 +220,7 @@ export function MedicationHelper() {
           <div className="helper-turn helper-welcome"><div className="helper-reply"><div><p>Tell me a common symptom, like a headache or heartburn. I'll suggest over-the-counter products tracked nearby. Do not share any personal information. See <button type="button" className="helper-disclaimer-link" popoverTarget="helper-privacy-notice">Privacy Notice</button></p></div></div></div>
           {turns.map((turn) => <div key={turn.id} className="helper-turn">
             <p className="helper-question">{turn.question}</p>
-            {turn.reply ? <Reply reply={turn.reply} /> : turn.failed ? <p className="helper-state error" role="alert">{turn.failed}</p> : <p className="helper-state loading"><Loader2 size={15} aria-hidden="true" />Finding matching products…</p>}
+            {turn.reply ? <Reply reply={turn.reply} /> : turn.failed ? <p className="helper-state error" role="alert">{turn.failed} <button type="button" className="helper-disclaimer-link" disabled={pending} onClick={() => void send(turn.question, turn.id)}>Try again</button></p> : <p className="helper-state loading"><Loader2 size={15} aria-hidden="true" />Finding matching products…</p>}
           </div>)}
         </div>
         <form className="helper-form" onSubmit={submit}>

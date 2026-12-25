@@ -62,7 +62,7 @@
 .landing-section-heading>p{font-size:14px;color:var(--muted);margin-bottom:36px}
 .landing-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:38px}
 .landing-steps article{padding-top:22px;border-top:1px solid var(--line)}
-.landing-step-number{display:flex;align-items:center;justify-content:space-between;font:600 15px Manrope;color:var(--accent-muted);margin-bottom:22px}
+.landing-step-number{display:flex;align-items:center;justify-content:space-between;font:600 15px Manrope;color:var(--muted);margin-bottom:22px}
 .landing-step-number svg{color:var(--accent-muted)}
 .landing-steps h3{font:700 17px Manrope;letter-spacing:-.4px;margin-bottom:11px}
 .landing-steps p{font-size:13px;line-height:1.85;color:var(--muted);max-width:330px;margin:0}

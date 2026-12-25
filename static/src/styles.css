@@ -232,3 +232,7 @@
 .origin-marker{display:block;width:20px;height:20px;box-sizing:border-box;border-radius:50%;background:var(--accent-solid);border:3px solid #fff;box-shadow:0 0 0 6px rgb(var(--shadow-rgb) / 0.18),0 2px 6px rgb(var(--shadow-rgb) / 0.4)}
 .legend-dot.origin{background:var(--accent-solid);box-shadow:0 0 0 2px var(--white),0 0 0 3px var(--accent-solid)}
 @media (prefers-reduced-motion:reduce){.map-scroll-hint{transition:none}}
+
+/* Route cells: a real button for keyboard users that looks like the cell content. */
+.method-open { display: block; width: 100%; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: inherit; cursor: pointer; }
+.method-open:focus-visible, .row-detail:focus-visible, .sort-header:focus-visible, .metric-header:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 6px; }

@@ -17,7 +17,7 @@ It covers CVS and Walgreens stores in and around Hoboken, NJ. Prices and stock a
 
 | Compare pharmacies | Route and total cost | Mobile |
 |---|---|---|
-| ![Results table comparing pharmacies by price, stock and travel time](docs/screenshots/results.png) | ![Pharmacy details with travel options and total cost](docs/screenshots/details.png) | ![Results on a phone](docs/screenshots/mobile.png) |
+| ![Results table comparing pharmacies by price, stock and travel time](screenshots/results.png) | ![Pharmacy details with travel options and total cost](screenshots/details.png) | ![Results on a phone](screenshots/mobile.png) |
 
 ## Inspiration
 

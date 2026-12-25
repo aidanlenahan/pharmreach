@@ -8,7 +8,16 @@ HackRU 2026 at Rutgers University, developed in 24 hours<br>
 
 ## What it does
 
-PharmReach allows people to search for a medicine. Then, it will show the pharmacies near them with that product available, it will show the price, the location of the pharmacy, and the time it takes to travel there for a variety of travel methods. It provides a total cost of the transportation trip along with the price of the medication itself.
+Search for an over-the-counter medicine and PharmReach shows which nearby pharmacies have it, what it costs, and how
+long and how much it takes to get there on foot, by bike, by car or by public transit. Medicine and trip cost are added
+up, so you can compare the real total. If you don't know what to search for, the medication helper suggests products
+for a symptom.
+
+It covers CVS and Walgreens stores in and around Hoboken, NJ. Prices and stock are dated snapshots, not live data.
+
+| Compare pharmacies | Route and total cost | Mobile |
+|---|---|---|
+| ![Results table comparing pharmacies by price, stock and travel time](docs/screenshots/results.png) | ![Pharmacy details with travel options and total cost](docs/screenshots/details.png) | ![Results on a phone](docs/screenshots/mobile.png) |
 
 ## Inspiration
 
@@ -22,13 +31,32 @@ From there, we did market research on where these areas are, and found out that 
 
 We then researched and compiled 6 databases of pharmacies, along with specific details about those pharmacies, and searched for the availability of certain medications for each of those pharmacies, then we input that into a map along with transportation data.
 
-### Built With
+### Built with
 
-- Gemini
-- OpenStreetMap
-- OpenTripPlanner
-- Python
-- React
+React, TypeScript and Vite on the front end; a Python standard-library server; Gemini for the medication helper;
+OpenStreetMap for maps and OpenTripPlanner for routes. More in [TECHSTACK.md](TECHSTACK.md).
+
+## Run it locally
+
+You need Python 3.9+ and Node.js 22.12+ (with Corepack).
+
+```bash
+git clone https://github.com/aidanlenahan/pharmreach.git && cd pharmreach
+cd frontend && corepack pnpm install --frozen-lockfile && corepack pnpm build && cd ..
+python3 backend/serve.py   # http://127.0.0.1:4173
+```
+
+Without OpenTripPlanner running, travel times are estimates. The medication helper needs a `GEMINI_API_KEY` in `.env`
+(copy [`.env.example`](.env.example)). [frontend/SETUP.md](frontend/SETUP.md) covers live routing, development mode and
+deployment.
+
+Run the backend tests with `python3 -m unittest discover -s backend/tests`.
+
+### Branches
+
+- `main`: the full app, with the Python server, Gemini and OpenTripPlanner.
+- `static-site`: the version live at [pharmreach.tech](https://pharmreach.tech). It runs entirely in the browser on
+  GitHub Pages, with estimated travel times and a keyword-based helper instead of Gemini.
 
 ## Accomplishments
 

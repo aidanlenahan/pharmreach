@@ -6,7 +6,7 @@ Product scope and requirements live in [PRD.md](./PRD.md); stack decisions live 
 
 ## Phase 0 — Set up the tech stack and repository
 
-- [ ] Update `TECHSTACK.md` to the stack we built (Vite/React + Python stdlib + OTP); it still describes the Next.js/SQLite plan.
+- [x] Update `TECHSTACK.md` to the stack we built (Vite/React + Python stdlib + OTP).
 - [x] Initialize the Vite + React + TypeScript multi-page frontend (dropped the Next.js plan).
 - [x] Set up Node 22.12+, pnpm scripts, TypeScript, and plain CSS.
 - [x] Add the core dependencies: React, `lucide-react`, Leaflet 1.9.4 (CDN). The backend uses only the Python stdlib; Gemini goes over REST and data lives in JSON (no Fuse.js, SQLite, or `@google/genai`).
